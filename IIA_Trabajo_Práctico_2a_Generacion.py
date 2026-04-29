@@ -31,9 +31,11 @@ from typing import List, Tuple
 #
 # Generar n datos con d inputs:
 #
-#   - n/2 pertenecientes a la categoría 0. Esta clase corresponde a puntos generados al azar, provenientes de una distribución normal, con centro en el (-1, -1, -1, ... , -1) y matriz de covarianza diagonal, con desviación estándar igual a C * SQRT(d).
-#   - n/2 pertenecientes a la categoría 1. Esta clase corresponde a puntos generados al azar, provenientes de una distribución normal, con centro en el (1, 1, 1, ... ,1) y matriz de covarianza diagonal, con desviación estándar igual a C * SQRT(d).
+#   - n/2 pertenecientes a la categoría 0. Esta clase corresponde a puntos generados al azar, provenientes de una distribución normal, 
+#     con centro en el (-1, -1, -1, ... , -1) y matriz de covarianza diagonal, con desviación estándar igual a C * SQRT(d).
 #
+#   - n/2 pertenecientes a la categoría 1. Esta clase corresponde a puntos generados al azar, provenientes de una distribución normal, 
+#     con centro en el (1, 1, 1, ... ,1) y matriz de covarianza diagonal, con desviación estándar igual a C * SQRT(d).
 
 # %% id="dFZtOrGRIOrW"
 def diagonales(d: int, C: float, n: int) -> Tuple[np.ndarray, np.ndarray]:
@@ -58,7 +60,8 @@ def diagonales(d: int, C: float, n: int) -> Tuple[np.ndarray, np.ndarray]:
     center0 = [-1 for i in range(d)]
     center1 = [ 1 for i in range(d)]
  
-    datos0 = np.random.normal(center0, C * np.sqrt(d), (n//2, d)) # Quiero generar n//2 puntos randoms de d dimensiones, siguiendo una distribución normal de media centro0, y desviación estándar C * Sqrt(d)
+    datos0 = np.random.normal(center0, C * np.sqrt(d), (n//2, d)) # Quiero generar n//2 puntos randoms de d dimensiones, 
+                                                                  # siguiendo una distribución normal de media centro0, y desviación estándar C * Sqrt(d)
     datos1 = np.random.normal(center1, C * np.sqrt(d), (n//2, d)) # Devuelve arrays
 
     
@@ -84,7 +87,8 @@ plt.show()
 # %% [markdown] id="Dp3dOwR9IPFb"
 # ## Paralelas
 #
-# Igual al punto anterior, pero las distribuciones tienen centro en el ( 1, 0, 0, .... , 0 ) y en el ( -1, 0, 0, .... , 0 ), respectivamente y la desviación estandar es igual a C independientemente de d.
+# Igual al punto anterior, pero las distribuciones tienen centro en el ( 1, 0, 0, .... , 0 ) y en el ( -1, 0, 0, .... , 0 ), 
+# respectivamente y la desviación estandar es igual a C independientemente de d.
 
 # %% id="jSFCiGvMIT-y"
 def paralelas(d: int, C: float, n: int) -> Tuple[np.ndarray, np.ndarray]:
@@ -130,49 +134,59 @@ plt.show()
 # El output es binario, correspondiendo la clase 0 a los puntos que se encuentran entre las curvas ro = theta/4pi y ro = (theta + pi)/4pi (en polares) y la clase 1 al resto.
 
 # %% id="Lwc3ussYI7aE"
-def espirales(n: int) -> Tuple[np.ndarray, np.ndarray]:
-    X, y = np.array([]), np.array([])
-
-    x1 = lambda theta: (theta / (4 * np.pi)) * np.cos(theta)
-    y1 = lambda theta: (theta / (4 * np.pi)) * np.sin(theta)
-
-    x2 = lambda theta: ((theta + np.pi) / (4 * np.pi)) * np.cos(theta)
-    y2 = lambda theta: ((theta + np.pi) / (4 * np.pi)) * np.sin(theta)
-
-    xMin = [x1(i) for i in np.linspace(0, 4 * np.pi, n//2)]
-    yMin = [y1(i) for i in np.linspace(0, 4 * np.pi, n//2)]
-    xMax = [x2(i) for i in np.linspace(-np.pi, 3 * np.pi, n//2)]
-    yMax = [y2(i) for i in np.linspace(-np.pi, 3 * np.pi, n//2)]
-
-    minP = [(i, j) for i, j in zip(xMin, yMin)]
-    maxP = [(i, j) for i, j in zip(xMax, yMax)]
-
-    xMax1 = [x1(i + np.pi) for i in np.linspace(0, 4 * np.pi, n//2)]
-    yMax1 = [y1(i + np.pi) for i in np.linspace(0, 4 * np.pi, n//2)]
-          
-    maxP1 = [(i, j) for i, j in zip(xMax1, yMax1)]
+def entre_curvas(rho, theta):
+  rho_1 = theta/(4*math.pi)
+  rho_2 = (theta + math.pi)/(4*math.pi)
+  rho_3 = (theta + 2*math.pi)/(4*math.pi)
+  rho_4 = (theta + 3*math.pi)/(4*math.pi)
+  rho_5 = (theta + 4*math.pi)/(4*math.pi)
+  rho_6 = (theta + 5*math.pi)/(4*math.pi)
+  return (rho_1 < rho and rho < rho_2) or (rho_3 < rho and rho < rho_4) or (rho_5 < rho and rho < rho_6)
 
 
-    datos0 = np.random.uniform(minP, maxP, (n//2, 2))
-    datos1 = np.random.uniform(maxP, maxP1, (n//2, 2))
-#    datos1 = np.random.uniform((0, 0), (0, 0), (n//2, 2))
+def espirales(n):
 
-    y0 = [0 for i in range(n//2)]
-    y1 = [1 for i in range(n//2)]
+  inputs = []
+  outputs = []
 
-    X = np.vstack ((datos0, datos1)) # Para poder concatenar bien los datos
-    y = np.array(y0 + y1)
+  cat0_t = 0
+  cat1_t = 0
+  while cat0_t + cat1_t != n:
+    rho = math.sqrt(np.random.uniform())
+    theta = np.random.uniform(-math.pi, math.pi)
 
+    x = rho * math.cos(theta)
+    y = rho * math.sin(theta)
 
-    return X, y
+    if entre_curvas(rho, theta) and cat0_t < n//2:
+      inputs.append([x,y])
+      outputs.append(0)
+      cat0_t = cat0_t + 1
+    elif (not entre_curvas(rho, theta)) and cat1_t < n//2:
+      inputs.append([x,y])
+      outputs.append(1)
+      cat1_t = cat1_t + 1
+
+  return pd.DataFrame({'input': inputs, 'output': outputs})
+
 
 
 # %% [markdown]
 # Verificamos ahora los datos generados, mostrándolos con matplotlib.pyplot
 
 # %%
-esp_X, esp_y = espirales(10000)
-plt.axis('equal')
-plt.scatter(esp_X[esp_y == 0, 0], esp_X[esp_y == 0, 1], color='red')
-plt.scatter(esp_X[esp_y == 1, 0], esp_X[esp_y == 1, 1], color='blue')
+diag_df = espirales(5000)
+
+# diferenciar entre clase 0 y clase 1
+c0 = diag_df.loc[diag_df['output'] == 0]
+c1 = diag_df.loc[diag_df['output'] == 1]
+
+xs0 = [e[0] for e in c0['input'].values.tolist()]
+ys0 = [e[1] for e in c0['input'].values.tolist()]
+
+xs1 = [e[0] for e in c1['input'].values.tolist()]
+ys1 = [e[1] for e in c1['input'].values.tolist()]
+
+plt.scatter(xs0, ys0, color='red')
+plt.scatter(xs1, ys1, color='blue')
 plt.show()
